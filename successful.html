@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>神秘的礼物</title>
+     <style>
+         body {
+             margin: 0;
+             padding: 0;
+             background: #f5f5f5;
+             font-family: "Arial", sans-serif;
+             display: flex;
+             flex-direction: column;
+             align-items: center;
+             justify-content: center;
+             min-height: 100vh;
+             overflow: hidden; /* 防止特效溢出滚动 */
+         }
+         .gift-text {
+             color: #333;
+             font-size: 24px;
+             font-weight: bold;
+             text-align: center;
+             margin: 20px 0;
+             text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+         }
+         .pumpkin {
+             color: #ff6b35;
+             margin-right: 8px;
+         }
+         #openBtn {
+             padding: 12px 24px;
+             font-size: 18px;
+             background: #ff6b35;
+             color: white;
+             border: none;
+             border-radius: 8px;
+             cursor: pointer;
+             transition: background 0.3s ease, transform 0.2s ease;
+             box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+             margin-bottom: 15px;
+         }
+         #openBtn:hover {
+             background: #e55a2a;
+             transform: translateY(-2px);
+         }
+         #openBtn:active {
+             transform: translateY(0);
+         }
+         /* 音乐控制按钮 */
+         .music-control {
+             display: flex;
+             align-items: center;
+             gap: 10px;
+             margin-top: 10px;
+         }
+         .music-btn {
+             padding: 8px 16px;
+             font-size: 14px;
+             background: #4CAF50;
+             color: white;
+             border: none;
+             border-radius: 6px;
+             cursor: pointer;
+             transition: background 0.3s ease;
+         }
+         .music-btn:hover {
+             background: #45a049;
+         }
+         /* 弹窗通用样式 */
+         .gift-modal {
+             display: none;
+             position: fixed;
+             top: 0;
+             left: 0;
+             width: 100%;
+             height: 100%;
+             background: rgba(0,0,0,0.7);
+             z-index: 1000;
+             align-items: center;
+             justify-content: center;
+         }
+         .modal-content {
+             background: white;
+             padding: 40px;
+             border-radius: 16px;
+             text-align: center;
+             animation: pop 0.5s ease;
+             box-shadow: 0 8px 32px rgba(255,107,53,0.3);
+             position: relative;
+         }
+         .gift-icon {
+             font-size: 80px;
+             margin-bottom: 20px;
+             animation: spin 2s linear infinite;
+         }
+         .modal-title {
+             font-size: 32px;
+             color: #ff6b35;
+             margin-bottom: 15px;
+         }
+         .modal-desc {
+             font-size: 18px;
+             color: #666;
+             margin-bottom: 30px;
+         }
+         .close-btn {
+             padding: 10px 20px;
+             font-size: 16px;
+             background: #333;
+             color: white;
+             border: none;
+             border-radius: 6px;
+             cursor: pointer;
+             transition: background 0.3s ease;
+         }
+         .close-btn:hover {
+             background: #555;
+         }
+         /* 第二个弹窗专属样式 */
+         #secondModal .modal-content {
+             background: linear-gradient(135deg, #fff8e1 0%, #ffe0b2 100%);
+             box-shadow: 0 8px 32px rgba(255,193,7,0.4);
+         }
+         #secondModal .modal-title {
+             color: #ff8f00;
+             text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+         }
+         #secondModal .gift-icon {
+             animation: bounce 1.5s ease infinite;
+         }
+         /* 第三个弹窗专属样式 */
+         #thirdModal .modal-content {
+             background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+             box-shadow: 0 8px 32px rgba(0,188,212,0.4);
+         }
+         #thirdModal .modal-title {
+             color: #00acc1;
+             text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+         }
+         #thirdModal .gift-icon {
+             animation: sparkle 1.5s ease infinite;
+         }
+         /* 撒花特效 */
+         .confetti {
+             position: absolute;
+             width: 10px;
+             height: 10px;
+             background-color: #f2d74e;
+             border-radius: 50%;
+             animation: fall 3s linear infinite;
+         }
+         /* 星光特效（第三个弹窗专属） */
+         .star {
+             position: absolute;
+             width: 6px;
+             height: 6px;
+             background-color: #fff;
+             border-radius: 50%;
+             animation: twinkle 2s ease infinite;
+         }
+         /* 动画效果 */
+         @keyframes pop {
+             0% { transform: scale(0.3); opacity: 0; }
+             70% { transform: scale(1.1); }
+             100% { transform: scale(1); opacity: 1; }
+         }
+         @keyframes spin {
+             0% { transform: rotate(0deg); }
+             100% { transform: rotate(360deg); }
+         }
+         @keyframes bounce {
+             0%, 100% { transform: scale(1); }
+             50% { transform: scale(1.2); }
+         }
+         @keyframes sparkle {
+             0%, 100% { transform: scale(1); opacity: 1; }
+             50% { transform: scale(1.3); opacity: 0.7; }
+         }
+         @keyframes fall {
+             0% {
+                 transform: translateY(-10px) rotate(0deg);
+                 opacity: 1;
+             }
+             100% {
+                 transform: translateY(100vh) rotate(360deg);
+                 opacity: 0;
+             }
+         }
+         @keyframes twinkle {
+             0%, 100% { opacity: 1; }
+             50% { opacity: 0.3; }
+         }
+     </style>
+ </head>
+ <body>
+     <div class="gift-text">
+         <span class="pumpkin">🎁</span>神秘的礼物
+     </div>
+     <div class="gift-text">
+         <span class="pumpkin">🎁</span>您有一份神秘礼物，确定要打开吗?
+     </div>
+     <button id="openBtn">打开礼物</button>
+     
+     <!-- 音乐控制区 -->
+     <div class="music-control">
+         <button class="music-btn" id="playBtn">播放音乐</button>
+         <button class="music-btn" id="pauseBtn">暂停音乐</button>
+     </div>
+
+     <!-- 第一个礼物弹窗 -->
+     <div class="gift-modal" id="giftModal">
+         <div class="modal-content">
+             <div class="gift-icon">🎁</div>
+             <h2 class="modal-title">恭喜你！</h2>
+             <p class="modal-desc">获得了一份幸运加持✨<br>愿你事事顺心，好运常伴！</p>
+             <button class="close-btn" id="closeBtn">收下好运</button>
+         </div>
+     </div>
+
+     <!-- 第二个惊喜弹窗 -->
+     <div class="gift-modal" id="secondModal">
+         <div class="modal-content">
+             <div class="gift-icon">🎉</div>
+             <h2 class="modal-title">双重好运降临！</h2>
+             <p class="modal-desc">额外解锁「心想事成」buff🌟<br>近期会有意外惊喜找上门哦～</p>
+             <button class="close-btn" id="secondCloseBtn">珍藏好运</button>
+         </div>
+     </div>
+
+     <!-- 第三个终极弹窗 -->
+     <div class="gift-modal" id="thirdModal">
+         <div class="modal-content">
+             <div class="gift-icon">💫</div>
+             <h2 class="modal-title">三重幸运暴击！</h2>
+             <p class="modal-desc">解锁「万事顺意」终极buff🌈<br>健康、财富、快乐全部打包送给你！</p>
+             <button class="close-btn" id="thirdCloseBtn">满载而归</button>
+         </div>
+     </div>
+
+     <!-- 音频元素（主音乐+惊喜音效+终极音效） -->
+     <audio id="giftMusic" loop>
+         <source src="https://github.com/10195657/-/raw/64479a0961cc51e83c7be69e1b6b6fc2b5f0e38a/20251110_225017%E9%9F%B3%E9%A2%91%E6%8F%90%E5%8F%96.mp3" type="audio/mpeg">
+         您的浏览器不支持音频播放
+     
+     <audio id="surpriseSound">
+         <source src="" type="audio/mpeg">
+         您的浏览器不支持音频播放
+     
+     <audio id="finalSound">
+         <source src='' type="audio/mpeg">
+         您的浏览器不支持音频播放
+     
+
+     <script>
+         // 获取元素
+         const openBtn = document.getElementById('openBtn');
+         const giftModal = document.getElementById('giftModal');
+         const secondModal = document.getElementById('secondModal');
+         const thirdModal = document.getElementById('thirdModal');
+         const closeBtn = document.getElementById('closeBtn');
+         const secondCloseBtn = document.getElementById('secondCloseBtn');
+         const thirdCloseBtn = document.getElementById('thirdCloseBtn');
+         const giftMusic = document.getElementById('giftMusic');
+         const surpriseSound = document.getElementById('surpriseSound');
+         const finalSound = document.getElementById('finalSound');
+         const playBtn = document.getElementById('playBtn');
+         const pauseBtn = document.getElementById('pauseBtn');
+
+         // 打开第一个弹窗并播放主音乐
+         openBtn.addEventListener('click', () => {
+             giftModal.style.display = 'flex';
+             giftMusic.play().catch(err => {
+                 console.log('需用户交互后播放音乐：', err);
+                 alert('请先点击页面任意位置，再打开礼物以播放音乐~');
+             });
+             createConfetti(); // 打开礼物时触发撒花
+         });
+
+         // 关闭第一个弹窗，延迟打开第二个弹窗
+         closeBtn.addEventListener('click', () => {
+             giftModal.style.display = 'none';
+             setTimeout(() => {
+                 secondModal.style.display = 'flex';
+                 surpriseSound.play(); // 播放惊喜音效
+                 createConfetti(); // 二次撒花
+             }, 800); // 0.8秒延迟
+         });
+
+         // 关闭第二个弹窗，延迟打开第三个弹窗
+         secondCloseBtn.addEventListener('click', () => {
+             secondModal.style.display = 'none';
+             setTimeout(() => {
+                 thirdModal.style.display = 'flex';
+                 finalSound.play(); // 播放终极音效
+                 createConfetti(); // 三次撒花
+                 createStars(); // 生成星光特效
+             }, 800); // 0.8秒延迟
+         });
+
+         // 关闭第三个弹窗
+         thirdCloseBtn.addEventListener('click', () => {
+             thirdModal.style.display = 'none';
+         });
+
+         // 点击弹窗外部关闭逻辑
+         [giftModal, secondModal, thirdModal].forEach((modal, index) => {
+             modal.addEventListener('click', (e) => {
+                 if (e.target === modal) {
+                     modal.style.display = 'none';
+                     // 依次触发下一个弹窗
+                     if (index === 0) { // 第一个弹窗外部关闭
+                         setTimeout(() => {
+                             secondModal.style.display = 'flex';
+                             surpriseSound.play();
+                             createConfetti();
+                         }, 800);
+                     } else if (index === 1) { // 第二个弹窗外部关闭
+                         setTimeout(() => {
+                             thirdModal.style.display = 'flex';
+                             finalSound.play();
+                             createConfetti();
+                             createStars();
+                         }, 800);
+                     }
+                 }
+             });
+         });
+
+         // 音乐控制
+         playBtn.addEventListener('click', () => {
+             giftMusic.play();
+         });
+         pauseBtn.addEventListener('click', () => {
+             giftMusic.pause();
+         });
+
+         // 撒花特效生成函数
+         function createConfetti() {
+             const colors = ['#f2d74e', '#ff6b35', '#4CAF50', '#ff8f00', '#9c27b0', '#00acc1'];
+             const container = document.body;
+             
+             for (let i = 0; i < 50; i++) {
+                 const confetti = document.createElement('div');
+                 confetti.classList.add('confetti');
+                 confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                 confetti.style.left = `${Math.random() * 100}vw`;
+                 confetti.style.width = `${Math.random() * 10 + 5}px`;
+                 confetti.style.height = `${Math.random() * 10 + 5}px`;
+                 confetti.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                 
+                 container.appendChild(confetti);
+                 
+                 setTimeout(() => {
+                     confetti.remove();
+                 }, 3000);
+             }
+         }
+
+         // 星光特效生成函数（第三个弹窗专属）
+         function createStars() {
+             const container = document.body;
+             
+             for (let i = 0; i < 30; i++) {
+                 const star = document.createElement('div');
+                 star.classList.add('star');
+                 star.style.left = `${Math.random() * 100}vw`;
+                 star.style.top = `${Math.random() * 100}vh`;
+                 star.style.width = `${Math.random() * 6 + 3}px`;
+                 star.style.height = `${Math.random() * 6 + 3}px`;
+                 star.style.animationDuration = `${Math.random() * 2 + 1}s`;
+                 
+                 container.appendChild(star);
+                 
+                 setTimeout(() => {
+                     star.remove();
+                 }, 5000);
+             }
+         }
+     </script>
+ </body>
+</html>
+
+
